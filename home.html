@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Translator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #171b45, #302b75, #5146a9);
+    color: white;
+    padding: 35px 5%;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+}
+
+.heading {
+    text-align: center;
+    margin: 20px 0 40px;
+}
+
+.heading h1 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.heading p {
+    color: #d4d5f5;
+    font-size: 16px;
+}
+
+.language-row {
+    display: flex;
+    align-items: end;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.language-box {
+    flex: 1;
+}
+
+.language-box label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+select {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.13);
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+select option {
+    color: #222;
+    background: white;
+}
+
+.swap-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.17);
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.translation-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.panel {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.25);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+    transition: 0.3s;
+}
+
+.panel:hover {
+    background: rgba(255,255,255,0.17);
+    transform: translateY(-3px);
+}
+
+.panel h3 {
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+textarea {
+    width: 100%;
+    height: 230px;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: vertical;
+    color: white;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+textarea::placeholder {
+    color: #d4d5f5;
+}
+
+.output {
+    min-height: 230px;
+    color: white;
+    font-size: 16px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.panel-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    color: #d4d5f5;
+    font-size: 13px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.small-btn, #micBtn {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 10px 17px;
+    border-radius: 9px;
+}
+
+.small-btn:hover, #micBtn:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+#micBtn {
+    margin-top: 10px;
+}
+
+.translate-action {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.translate-btn {
+    padding: 16px 45px;
+    border-radius: 12px;
+    color: white;
+    font-size: 17px;
+    background: linear-gradient(90deg, #8068ff, #b15cff);
+    box-shadow: 0 6px 22px rgba(125,85,255,0.4);
+}
+
+.translate-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 28px rgba(125,85,255,0.6);
+}
+
+.translate-btn:disabled, #micBtn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.loading {
+    display: none;
+    text-align: center;
+    margin-top: 25px;
+    color: #e0d9ff;
+}
+
+.spinner {
+    width: 38px;
+    height: 38px;
+    border: 4px solid rgba(255,255,255,0.2);
+    border-top: 4px solid #c4a7ff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.status {
+    text-align: center;
+    margin-top: 20px;
+    color: #e0d9ff;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width:700px) {
+    body {
+        padding: 22px 15px;
+    }
+
+    .heading h1 {
+        font-size: 29px;
+    }
+
+    .translation-box {
+        grid-template-columns: 1fr;
+    }
+
+    .language-row {
+        flex-wrap: wrap;
+        align-items: end;
+    }
+
+    .language-box {
+        min-width: 40%;
+    }
+
+    .swap-btn {
+        margin: auto;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Language Translator</h1>
+        <p>Translate your words into different languages easily.</p>
+    </div>
+
+    <div class="language-row">
+
+        <div class="language-box">
+            <label>From Language</label>
+            <select id="sourceLang">
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="mr">Marathi</option>
+                <option value="gu">Gujarati</option>
+                <option value="fr">French</option>
+                <option value="es">Spanish</option>
+                <option value="de">German</option>
+                <option value="ja">Japanese</option>
+                <option value="ar">Arabic</option>
+                <option value="zh-CN">Chinese</option>
+            </select>
+        </div>
+
+        <button class="swap-btn" onclick="swapLanguages()">⇄</button>
+
+        <div class="language-box">
+            <label>To Language</label>
+            <select id="targetLang">
+                <option value="hi">Hindi</option>
+                <option value="en">English</option>
+                <option value="mr">Marathi</option>
+                <option value="gu">Gujarati</option>
+                <option value="fr">French</option>
+                <option value="es">Spanish</option>
+                <option value="de">German</option>
+                <option value="ja">Japanese</option>
+                <option value="ar">Arabic</option>
+                <option value="zh-CN">Chinese</option>
+            </select>
+        </div>
+
+    </div>
+
+    <div class="translation-box">
+
+        <div class="panel">
+            <h3>✍ Enter Your Text</h3>
+
+            <textarea
+                id="inputText"
+                maxlength="5000"
+                placeholder="Type or paste your text here..."
+                oninput="updateCount()"
+            ></textarea>
+
+            <button type="button" id="micBtn">🎤 Speak</button>
+
+            <div class="panel-footer">
+                <span id="count">0 / 5000 characters</span>
+                <button class="small-btn" onclick="clearText()">Clear</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>✦ Translation Result</h3>
+
+            <div class="output" id="outputText">
+                Your translated text will appear here...
+            </div>
+
+            <div class="panel-footer">
+                <span>Translated Output</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="small-btn" onclick="speakTranslation()">🔊 Listen</button>
+                    <button class="small-btn" onclick="copyText()">Copy Result</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="translate-action">
+        <button class="translate-btn" id="translateBtn"
+        onclick="translateText()">
+            Translate Now →
+        </button>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Translating your text... Please wait.</p>
+    </div>
+
+    <div class="status" id="status"></div>
+
+</div>
+
+<script>
+
+function swapLanguages() {
+    const source = document.getElementById("sourceLang");
+    const target = document.getElementById("targetLang");
+
+    const temp = source.value;
+    source.value = target.value;
+    target.value = temp;
+}
+
+function updateCount() {
+    const text = document.getElementById("inputText").value;
+
+    document.getElementById("count").innerText =
+        text.length + " / 5000 characters";
+}
+
+function clearText() {
+    document.getElementById("inputText").value = "";
+
+    document.getElementById("outputText").innerText =
+        "Your translated text will appear here...";
+
+    document.getElementById("status").innerText = "";
+
+    updateCount();
+}
+
+async function translateText() {
+
+    const input = document.getElementById("inputText").value.trim();
+    const source = document.getElementById("sourceLang").value;
+    const target = document.getElementById("targetLang").value;
+
+    const loading = document.getElementById("loading");
+    const output = document.getElementById("outputText");
+    const status = document.getElementById("status");
+    const button = document.getElementById("translateBtn");
+
+    if (!input) {
+        status.innerText = "Please enter some text first!";
+        return;
+    }
+
+    if (source === target) {
+        status.innerText = "Please select two different languages.";
+        return;
+    }
+
+    loading.style.display = "block";
+    button.disabled = true;
+    button.innerText = "Translating...";
+    output.innerText = "Please wait...";
+    status.innerText = "";
+
+    try {
+
+        const response = await fetch("/translate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                text: input,
+                source: source,
+                target: target
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Translation failed.");
+        }
+
+        if (!data.translated_text) {
+            throw new Error("No translation received.");
+        }
+
+        output.innerText = data.translated_text;
+        status.innerText = "Translation completed successfully!";
+
+    } catch (error) {
+
+        output.innerText = "Translation could not be completed.";
+        status.innerText = "Error: " + error.message;
+
+    } finally {
+
+        loading.style.display = "none";
+        button.disabled = false;
+        button.innerText = "Translate Now →";
+
+    }
+}
+
+async function copyText() {
+
+    const text = document.getElementById("outputText").innerText;
+
+    if (!text || text === "Your translated text will appear here...") {
+        document.getElementById("status").innerText =
+            "Nothing to copy!";
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(text);
+
+        document.getElementById("status").innerText =
+            "Text copied successfully!";
+
+    } catch {
+        document.getElementById("status").innerText =
+            "Unable to copy text.";
+    }
+}
+
+// Voice input and output language codes
+const speechLanguages = {
+    "en": "en-US",
+    "hi": "hi-IN",
+    "mr": "mr-IN",
+    "gu": "gu-IN",
+    "fr": "fr-FR",
+    "es": "es-ES",
+    "de": "de-DE",
+    "ja": "ja-JP",
+    "ar": "ar-SA",
+    "zh-CN": "zh-CN"
+};
+
+// MICROPHONE / VOICE INPUT
+const micBtn = document.getElementById("micBtn");
+const textBox = document.getElementById("inputText");
+const sourceLanguage = document.getElementById("sourceLang");
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition && micBtn && textBox) {
+
+    const recognition = new SpeechRecognition();
+
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function () {
+        micBtn.innerText = "🎙 Listening...";
+        micBtn.disabled = true;
+    };
+
+    recognition.onresult = function (event) {
+
+        const spokenText = event.results[0][0].transcript;
+
+        textBox.value = spokenText;
+
+        updateCount();
+
+        document.getElementById("status").innerText =
+            "Voice captured successfully!";
+    };
+
+    recognition.onerror = function (event) {
+
+        document.getElementById("status").innerText =
+            "Microphone error: " + event.error;
+    };
+
+    recognition.onend = function () {
+
+        micBtn.innerText = "🎤 Speak";
+        micBtn.disabled = false;
+    };
+
+    micBtn.addEventListener("click", function () {
+
+        const selectedLanguage = sourceLanguage.value;
+
+        recognition.lang =
+            speechLanguages[selectedLanguage] || selectedLanguage;
+
+        try {
+            recognition.start();
+        } catch (error) {
+            document.getElementById("status").innerText =
+                "Microphone is already starting. Please wait.";
+        }
+    });
+
+} else if (micBtn) {
+
+    micBtn.disabled = true;
+
+    document.getElementById("status").innerText =
+        "Voice input is not supported. Please use Google Chrome.";
+}
+
+// SPEAKER / VOICE OUTPUT
+function speakTranslation() {
+
+    const translatedText =
+        document.getElementById("outputText").innerText;
+
+    const placeholder =
+        "Your translated text will appear here...";
+
+    if (!translatedText ||
+        translatedText === placeholder ||
+        translatedText === "Please wait..." ||
+        translatedText === "Translation could not be completed.") {
+
+        document.getElementById("status").innerText =
+            "Please translate some text before using Listen.";
+
+        return;
+    }
+
+    if (!("speechSynthesis" in window)) {
+
+        document.getElementById("status").innerText =
+            "Voice output is not supported in this browser.";
+
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(translatedText);
+
+    const targetLanguage =
+        document.getElementById("targetLang").value;
+
+    speech.lang =
+        speechLanguages[targetLanguage] || targetLanguage;
+
+    window.speechSynthesis.speak(speech);
+}
+
+</script>
+
+</body>
+</html>
